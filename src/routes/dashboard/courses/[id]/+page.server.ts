@@ -1,15 +1,16 @@
 import type { Actions, PageServerLoad } from './$types';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { assignments, courses } from '$lib/server/db/schema';
 import z from 'zod';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
+import { assignmentNameSchema } from '$lib/schemas';
+import { toISODate } from '$lib/dateHelper';
 
 const addAssignmentSchema = z.object({
-	assignmentName: z.string().min(3, "Assignment Name must be at least 3 characters")
-		.max(40, "Assignment Name must not exceed 40 characters"),
+	assignmentName: assignmentNameSchema,
 	dueDate: z.date({required_error: "Due date is required"}),
 });
 
@@ -30,9 +31,10 @@ export const load: PageServerLoad = async ({locals, params}) => {
 		redirect(303, '/dashboard');
 	}
 
-	const allAssignments = await db.query.assignments.findMany({
-		where: eq(assignments.courseId, course.id)
-	});
+	const allAssignments = (await db.query.assignments.findMany({
+		where: eq(assignments.courseId, course.id),
+		orderBy: [asc(assignments.dueDate), asc(assignments.id)]
+	})).map((a) => ({ ...a, dueDate: toISODate(a.dueDate) }));
 
 	const addAssignmentForm = await superValidate(zod(addAssignmentSchema));
 

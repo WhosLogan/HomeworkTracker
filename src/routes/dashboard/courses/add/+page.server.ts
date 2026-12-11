@@ -5,11 +5,11 @@ import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { db } from '$lib/server/db';
 import { courses } from '$lib/server/db/schema';
+import { courseNameSchema, professorNameSchema } from '$lib/schemas';
 
 const addCourseSchema = z.object({
-	courseName: z.string().min(3, "Course name must be at least 3 characters")
-		.max(45, "Course name must not exceed 45 characters"),
-	professorName: z.string().max(25, "Professor name must not exceed 25 characters").optional(),
+	courseName: courseNameSchema,
+	professorName: professorNameSchema.optional(),
 })
 
 export const load: PageServerLoad = async () => {
@@ -26,7 +26,7 @@ export const actions: Actions = {
 
 		const course = await db.insert(courses).values({
 			name: form.data.courseName,
-			professorName: form.data.professorName ?? undefined,
+			professorName: form.data.professorName || null,
 			userId: locals.user!.id
 		}).returning();
 
