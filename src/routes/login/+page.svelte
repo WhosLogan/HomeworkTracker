@@ -1,42 +1,39 @@
 <script lang="ts">
-	import { Label, Input, Button, Checkbox, Helper, Spinner } from 'flowbite-svelte';
+	import { Label, Input, Button, Helper, Spinner } from 'flowbite-svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import type {PageProps} from "./$types";
+	import AuthCard from '$lib/components/AuthCard.svelte';
+	import type { PageProps } from './$types';
 
-	const {data}: PageProps = $props();
+	const { data }: PageProps = $props();
 
-	const {form, enhance, errors, delayed, submitting} = superForm(data.loginForm);
+	const { form, enhance, errors, delayed, submitting } = superForm(data.loginForm);
 </script>
 
-<div class="flex items-center justify-center h-screen bg-primary-100">
-	<form class="flex flex-col border-black space-y-3 w-11/12 md:w-96 bg-white shadow-lg
-	 shadow-primary-200 p-4 rounded-lg" method="post" use:enhance>
-		<h3 class="mb-4 text-xl font-medium">Sign in</h3>
+<AuthCard title="Welcome back" subtitle="Sign in to see what's due.">
+	<form class="space-y-4" method="post" use:enhance>
 		<Label class="space-y-2">
 			<span>Email</span>
-			<Input type="email" name="email" placeholder="name@email.com" required
-						 bind:value={$form.email}/>
+			<Input type="email" name="email" placeholder="name@email.com" required bind:value={$form.email} />
 			{#if $errors.email}
-				<Helper color='red'>{$errors.email}</Helper>
+				<Helper color="red">{$errors.email}</Helper>
 			{/if}
 		</Label>
 		<Label class="space-y-2">
 			<span>Password</span>
-			<Input type="password" name="password" placeholder="•••••" required
-						 bind:value={$form.password} />
+			<Input type="password" name="password" placeholder="•••••" required bind:value={$form.password} />
 			{#if $errors.password}
-				<Helper color='red'>{$errors.password}</Helper>
+				<Helper color="red">{$errors.password}</Helper>
 			{/if}
 		</Label>
-		<Checkbox>Remember me</Checkbox>
-		<Button type="submit" disabled={$submitting}>
+		<Button class="w-full" type="submit" disabled={$submitting}>
 			{#if $delayed}
 				<Spinner class="me-3" size="4" />
 			{/if}
-				Sign In
+			Sign in
 		</Button>
-		<a href="/register" class="text-primary-700 hover:text-primary-700/80">
-			Don't have an account?
-		</a>
 	</form>
-</div>
+	<p class="mt-6 text-center text-sm text-gray-500">
+		Don't have an account?
+		<a href="/register" class="font-semibold text-primary-700 hover:text-primary-600">Sign up</a>
+	</p>
+</AuthCard>

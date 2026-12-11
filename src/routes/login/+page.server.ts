@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { setError, superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
-import z from "zod";
+import { loginSchema } from '$lib/schemas';
 import { type Actions, fail, redirect } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
 import { users } from '$lib/server/db/schema';
@@ -9,11 +9,6 @@ import { eq } from 'drizzle-orm';
 import { verifyPassword } from '$lib/server/auth/hashing';
 import { createSession, generateSecureToken, sessionName } from '$lib/server/auth/session';
 
-const loginSchema = z.object({
-	email: z.string().trim().toLowerCase()
-		.email("Email is invalid").max(100, "Email is too long"),
-	password: z.string().min(8, "Password is too short").max(128, "Password is too long"),
-});
 
 export const load: PageServerLoad = async ({locals}) => {
 	if (locals.user) {

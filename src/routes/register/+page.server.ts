@@ -1,5 +1,5 @@
 import { type Actions, fail, redirect } from '@sveltejs/kit';
-import z from "zod";
+import { registerSchema } from '$lib/schemas';
 import type { PageServerLoad } from './$types';
 import { setError, superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
@@ -9,13 +9,6 @@ import { users } from '$lib/server/db/schema';
 import { hashPassword } from '$lib/server/auth/hashing';
 import { createSession, generateSecureToken, sessionName } from '$lib/server/auth/session';
 
-const registerSchema = z.object({
-	firstName: z.string().trim().min(2, "First Name is too short").max(20, "First Name is too long"),
-	lastName: z.string().trim().min(2, "Last Name is too short").max(20, "Last Name is too long"),
-	email: z.string().trim().toLowerCase()
-		.email("Email is invalid").max(100, "Email is too long"),
-	password: z.string().min(8, "Password is too short").max(128, "Password is too long"),
-});
 
 export const load: PageServerLoad = async ({locals}) => {
 	if (locals.user) {
