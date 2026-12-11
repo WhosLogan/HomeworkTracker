@@ -1,48 +1,60 @@
-import { type Handle, redirect } from '@sveltejs/kit';
+import { error, type Handle, redirect } from '@sveltejs/kit';
 import { sessionName, validateSessionToken } from '$lib/server/auth/session';
 
+function bearerToken(request: Request): string | null {
+	const header = request.headers.get('authorization');
+	if (!header?.toLowerCase().startsWith('bearer ')) return null;
+	return header.slice(7).trim() || null;
+}
+
 export const sessionMiddleware: Handle = async ({ event, resolve }) => {
-	const sessionToken = event.cookies.get(sessionName);
+	event.locals.user = null;
+	event.locals.session = null;
+
+	const headerToken = bearerToken(event.request);
+	const sessionToken = headerToken ?? event.cookies.get(sessionName);
 	if (!sessionToken) {
-		event.locals.user = null;
-		event.locals.session = null;
 		return resolve(event);
 	}
 
 	const { session, user, update } = await validateSessionToken(sessionToken);
 
 	if (!user || !session) {
-		event.cookies.delete(sessionName, {
-			path: "/"
-		});
-		event.locals.user = null;
-		event.locals.session = null;
+		if (!headerToken) {
+			event.cookies.delete(sessionName, { path: '/' });
+		}
 		return resolve(event);
 	}
 
-	if (update) {
+	if (update && !headerToken) {
 		event.cookies.set(sessionName, sessionToken, {
 			httpOnly: true,
-			sameSite: "strict",
+			sameSite: 'strict',
 			expires: session.expiresAt,
-			path: "/"
+			path: '/'
 		});
 	}
 
-	user.password = "redacted";
+	user.password = 'redacted';
 
 	event.locals.user = user;
 	event.locals.session = session;
 	return resolve(event);
 };
 
+const publicApiRoutes = ['/api/auth/login', '/api/auth/register'];
 
-export const protectPages: Handle = async ({event, resolve}) => {
-	if (event.url.pathname.startsWith('/dashboard')) {
-		if (event.locals.user === null || event.locals.session === null) {
-			throw redirect(303, '/login');
-		}
+export const protectPages: Handle = async ({ event, resolve }) => {
+	const path = event.url.pathname;
+	const signedIn = event.locals.user !== null && event.locals.session !== null;
+
+	if (path.startsWith('/dashboard') && !signedIn) {
+		redirect(303, '/login');
+	}
+
+	if (path.startsWith('/api/') && !publicApiRoutes.includes(path) && !signedIn) {
+		error(401, 'You must be signed in');
 	}
 
 	return resolve(event);
-}
+};
