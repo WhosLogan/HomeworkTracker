@@ -51,7 +51,7 @@ export const actions: Actions = {
 
 		await db.update(users).set({
 			password: hashPassword(form.data.confirmPassword)
-		});
+		}).where(eq(users.id, user.id));
 
 		return message(form, 'Changed password successfully');
 	},
