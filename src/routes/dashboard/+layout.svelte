@@ -1,217 +1,126 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
 	import { page } from '$app/state';
+	import Logo from '$lib/components/Logo.svelte';
 
 	const { children, data }: LayoutProps = $props();
 
 	let mobileMenu = $state(false);
-	let profileMenu = $state(false);
 
-	type DashboardLink = {
-		href: string;
-		name: string;
-		icon: string;
-	}
-
-	const dashboardLinks: DashboardLink[] = [
+	const links = [
 		{
-			href: "/dashboard",
-			name: "Dashboard",
-			icon: "m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25",
+			href: '/dashboard',
+			name: 'Dashboard',
+			icon: 'm2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25'
 		},
 		{
-			href: "/dashboard/courses/add",
-			name: "Add Course",
-			icon: "M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+			href: '/dashboard/courses/add',
+			name: 'Add Course',
+			icon: 'M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'
+		},
+		{
+			href: '/dashboard/settings',
+			name: 'Settings',
+			icon: 'M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'
 		}
 	];
 
-	let currentPage = $derived(page.url.pathname)
+	const current = $derived(page.url.pathname);
+	const initials = $derived(`${data.user?.firstName?.[0] ?? ''}${data.user?.lastName?.[0] ?? ''}`);
+
+	$effect(() => {
+		current;
+		mobileMenu = false;
+	});
 </script>
 
-<div>
-	<!-- Off-canvas menu for mobile, show/hide based on off-canvas menu state. -->
-	{#if mobileMenu}
-		<div class="relative z-50 lg:hidden" role="dialog" aria-modal="true">
-			<div class="fixed inset-0 bg-gray-900/80" aria-hidden="true"></div>
-
-			<div class="fixed inset-0 flex">
-				<div class="relative mr-16 flex w-full max-w-xs flex-1">
-					<div class="absolute top-0 left-full flex w-16 justify-center pt-5">
-						<button type="button" class="-m-2.5 p-2.5" onclick={() => mobileMenu = false}>
-							<span class="sr-only">Close sidebar</span>
-							<svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-							</svg>
-						</button>
-					</div>
-
-					<div class="flex grow flex-col gap-y-5 overflow-y-auto bg-primary-600 px-6 pb-4">
-						<div class="flex h-16 shrink-0 items-center">
-							<!-- Insert Logo Here -->
-						</div>
-						<nav class="flex flex-1 flex-col">
-							<ul role="list" class="flex flex-1 flex-col gap-y-7">
-								<li>
-									<ul role="list" class="-mx-2 space-y-1">
-										{#each dashboardLinks as link}
-											<li>
-												{#if currentPage === link.href}
-													<a href="{link.href}" class="group flex gap-x-3 rounded-md bg-primary-700 p-2 text-sm/6 font-semibold text-white">
-														<svg class="size-6 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
-															<path stroke-linecap="round" stroke-linejoin="round" d="{link.icon}" />
-														</svg>
-														{link.name}
-													</a>
-												{:else}
-													<a href="{link.href}" class="group flex gap-x-3 rounded-md hover:bg-primary-700/60 p-2 text-sm/6 font-semibold text-white">
-														<svg class="size-6 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
-															<path stroke-linecap="round" stroke-linejoin="round" d="{link.icon}" />
-														</svg>
-														{link.name}
-													</a>
-												{/if}
-											</li>
-										{/each}
-										<li>
-											{#if data.courses.length > 0}
-												<div class="text-xs/6 font-semibold text-primary-200">Your Courses</div>
-											{/if}
-											<ul role="list" class="-mx-2 mt-2 space-y-1">
-												{#each data.courses as course}
-													<li>
-														{#if currentPage.startsWith(`/dashboard/courses/${course.id}`)}
-															<a href="/dashboard/courses/{course.id}" class="group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold text-primary-200 bg-primary-700 hover:text-white">
-																<span class="flex size-6 shrink-0 items-center justify-center rounded-lg border border-primary-400 bg-primary-500 text-[0.625rem] font-medium text-white">{course.name[0]}</span>
-																<span class="truncate text-white">{course.name}</span>
-															</a>
-														{:else}
-															<a href="/dashboard/courses/{course.id}" class="group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold text-primary-200 hover:bg-primary-700/60 hover:text-white">
-																<span class="flex size-6 shrink-0 items-center justify-center rounded-lg border border-primary-400 bg-primary-500 text-[0.625rem] font-medium text-white">{course.name[0]}</span>
-																<span class="truncate text-white">{course.name}</span>
-															</a>
-														{/if}
-													</li>
-												{/each}
-											</ul>
-										</li>
-									</ul>
-							</ul>
-						</nav>
-					</div>
-				</div>
-			</div>
-		</div>
-	{/if}
-
-	<!-- Static sidebar for desktop -->
-	<div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
-		<div class="flex grow flex-col gap-y-5 overflow-y-auto bg-primary-600 px-6 pb-4">
-			<div class="flex h-16 shrink-0 items-center">
-				<!-- Insert Logo Here -->
-			</div>
-			<nav class="flex flex-1 flex-col">
-				<ul role="list" class="flex flex-1 flex-col gap-y-7">
+{#snippet sidebar()}
+	<div class="flex h-full flex-col gap-y-6 overflow-y-auto border-r border-gray-200 bg-white px-5 py-5">
+		<a href="/" class="px-1"><Logo /></a>
+		<nav class="flex flex-1 flex-col gap-y-6">
+			<ul class="space-y-1">
+				{#each links as link}
+					{@const active = current === link.href}
 					<li>
-						<ul role="list" class="-mx-2 space-y-1">
-							{#each dashboardLinks as link}
-								<li>
-									{#if currentPage === link.href}
-										<a href="{link.href}" class="group flex gap-x-3 rounded-md bg-primary-700 p-2 text-sm/6 font-semibold text-white">
-											<svg class="size-6 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
-												<path stroke-linecap="round" stroke-linejoin="round" d="{link.icon}" />
-											</svg>
-											{link.name}
-										</a>
-									{:else}
-										<a href="{link.href}" class="group flex gap-x-3 rounded-md hover:bg-primary-700/60 p-2 text-sm/6 font-semibold text-white">
-											<svg class="size-6 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
-												<path stroke-linecap="round" stroke-linejoin="round" d="{link.icon}" />
-											</svg>
-											{link.name}
-										</a>
-									{/if}
-								</li>
-							{/each}
-							<li>
-								{#if data.courses.length > 0}
-									<div class="text-xs/6 font-semibold text-primary-200">Your Courses</div>
+						<a href={link.href}
+							 class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-semibold
+							 {active ? 'bg-primary-50 text-primary-700' : 'text-gray-700 hover:bg-gray-50'}">
+							<svg class="size-5 shrink-0 {active ? 'text-primary-600' : 'text-gray-400'}" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" d={link.icon} />
+							</svg>
+							{link.name}
+						</a>
+					</li>
+				{/each}
+			</ul>
+
+			<div>
+				<p class="px-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
+					{data.courses.length > 0 ? 'Your courses' : 'No courses yet'}
+				</p>
+				<ul class="mt-2 space-y-1">
+					{#each data.courses as course}
+						{@const active = current.startsWith(`/dashboard/courses/${course.id}`)}
+						{@const open = course.assignments.filter((a) => a.status === 'Incomplete').length}
+						<li>
+							<a href="/dashboard/courses/{course.id}"
+								 class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium
+								 {active ? 'bg-primary-50 text-primary-700' : 'text-gray-700 hover:bg-gray-50'}">
+								<span class="grid size-6 shrink-0 place-items-center rounded-md text-[0.7rem] font-bold
+									{active ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-600'}">{course.name[0]}</span>
+								<span class="flex-1 truncate">{course.name}</span>
+								{#if open > 0}
+									<span class="pill bg-gray-100 text-gray-600">{open}</span>
 								{/if}
-								<ul role="list" class="-mx-2 mt-2 space-y-1">
-									{#each data.courses as course}
-										<li>
-											{#if currentPage.startsWith(`/dashboard/courses/${course.id}`)}
-												<a href="/dashboard/courses/{course.id}" class="group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold
-											text-primary-200 bg-primary-700 hover:text-white">
-												<span class="flex size-6 shrink-0 items-center justify-center rounded-lg border border-primary-400
-												bg-primary-700 text-[0.625rem] font-medium text-white">{course.name[0]}</span>
-													<span class="truncate text-white">{course.name}</span>
-												</a>
-											{:else}
-												<a href="/dashboard/courses/{course.id}" class="group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold
-											text-primary-200 hover:bg-primary-700/60 hover:text-white">
-												<span class="flex size-6 shrink-0 items-center justify-center rounded-lg border border-primary-400
-												bg-primary-700 text-[0.625rem] font-medium text-white">{course.name[0]}</span>
-													<span class="truncate text-white">{course.name}</span>
-												</a>
-											{/if}
-										</li>
-									{/each}
-								</ul>
-							</li>
-						</ul>
+							</a>
+						</li>
+					{/each}
 				</ul>
-			</nav>
-		</div>
-	</div>
+			</div>
+		</nav>
 
-	<div class="lg:pl-72">
-		<div class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-xs sm:gap-x-6 sm:px-6 lg:px-8">
-			<button type="button" class="-m-2.5 p-2.5 text-gray-700 lg:hidden" onclick={() => mobileMenu = true}>
-				<span class="sr-only">Open sidebar</span>
-				<svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
-					<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+		<div class="flex items-center gap-3 border-t border-gray-100 pt-4">
+			<span class="grid size-9 place-items-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">{initials}</span>
+			<div class="min-w-0 flex-1">
+				<p class="truncate text-sm font-semibold text-gray-900">{data.user?.firstName} {data.user?.lastName}</p>
+				<p class="truncate text-xs text-gray-500">{data.user?.email}</p>
+			</div>
+			<a href="/logout" data-sveltekit-preload-data="false" title="Sign out"
+				 class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700">
+				<span class="sr-only">Sign out</span>
+				<svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
 				</svg>
-			</button>
-
-			<!-- Separator -->
-			<div class="h-6 w-px bg-gray-900/10 lg:hidden" aria-hidden="true"></div>
-
-			<div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
-				<form class="grid flex-1 grid-cols-1" action="#" method="GET">
-				</form>
-				<div class="flex items-center gap-x-4 lg:gap-x-6">
-
-					<!-- Profile dropdown -->
-					<div class="relative">
-						<button type="button" class="-m-1.5 flex items-center p-1.5" id="user-menu-button" aria-expanded="false" aria-haspopup="true" onclick={() => profileMenu = !profileMenu}>
-							<span class="sr-only">Open user menu</span>
-							<span class="flex lg:items-center">
-                <span class="ml-4 text-sm/6 font-semibold text-gray-900" aria-hidden="true">{data.user?.firstName} {data.user?.lastName}</span>
-                <svg class="ml-2 size-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
-                  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
-                </svg>
-              </span>
-						</button>
-
-						{#if profileMenu}
-							<div  data-sveltekit-preload-data="false"
-										class="absolute right-0 z-10 mt-2.5 w-32 origin-top-right rounded-md bg-white
-									 py-2 ring-1 shadow-lg ring-gray-900/5 focus:outline-hidden" role="menu"
-										aria-orientation="vertical" aria-labelledby="user-menu-button" tabindex="-1">
-								<a href="/dashboard/settings" class="block px-3 py-1 text-sm/6 text-gray-900" role="menuitem" tabindex="-1" id="user-menu-item-1">Settings</a>
-								<a href="/logout" class="block px-3 py-1 text-sm/6 text-gray-900" role="menuitem" tabindex="-1" id="user-menu-item-1">Sign out</a>
-							</div>
-						{/if}
-					</div>
-				</div>
-			</div>
+			</a>
 		</div>
-
-		<main class="py-10">
-			<div class="px-4 sm:px-6 lg:px-8">
-				{@render children()}
-			</div>
-		</main>
 	</div>
+{/snippet}
+
+{#if mobileMenu}
+	<div class="relative z-50 lg:hidden" role="dialog" aria-modal="true">
+		<button class="fixed inset-0 bg-gray-900/50" aria-label="Close menu" onclick={() => (mobileMenu = false)}></button>
+		<div class="fixed inset-y-0 left-0 w-72">
+			{@render sidebar()}
+		</div>
+	</div>
+{/if}
+
+<div class="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-72 lg:flex-col">
+	{@render sidebar()}
+</div>
+
+<div class="lg:pl-72">
+	<div class="sticky top-0 z-30 flex h-14 items-center gap-x-4 border-b border-gray-200 bg-white/90 px-4 backdrop-blur lg:hidden">
+		<button type="button" class="-m-2 p-2 text-gray-700" onclick={() => (mobileMenu = true)}>
+			<span class="sr-only">Open menu</span>
+			<svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+				<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+			</svg>
+		</button>
+		<Logo size="sm" />
+	</div>
+
+	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+		{@render children()}
+	</main>
 </div>
